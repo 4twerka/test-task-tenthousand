@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal Task Manager
 
-## Getting Started
+Невеликий застосунок для управління завданнями, розроблений з використанням сучасного стеку Next.js (App Router).
 
-First, run the development server:
+## 🏗 Яку архітектуру обрано та чому
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+У проєкті використано спрощену методологію **Feature-Sliced Design (FSD)**.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Чому:** Цей підхід дозволяє чітко розділити зони відповідальності. Бізнес-логіка (сутність `todo`) повністю ізольована від конкретних дій користувача (фічі: фільтрація, видалення, створення). Це робить код передбачуваним, модульним і готовим до масштабування без перетворення на "кашу" з компонентів.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🗄 Який стейт-менеджер використано
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+У проєкті застосовано суворе розділення станів (Separation of Concerns):
 
-## Learn More
+1. **Server State (TanStack Query v5):** Головне джерело правди для даних з API. Відповідає за `GET`-запити, кешування та виконання **Optimistic Updates** з механізмом Rollback у разі помилки мутації.
+2. **Client/UI State (Zustand):** Використовується виключно для локального інтерфейсу (рядок пошуку, селектори фільтрів). Це легковикове рішення дозволяє фільтрувати дані "на льоту" (через `useMemo`), не засмічуючи серверний кеш і уникаючи зайвих рендерів.
 
-To learn more about Next.js, take a look at the following resources:
+> **💡 Архітектурна примітка щодо JSONPlaceholder:**
+> Оскільки це Fake API, яке не зберігає мутації (DELETE/POST/PATCH) на своїй стороні, стандартний виклик `invalidateQueries` після успішної дії призводив би до повторного завантаження "видалених" даних (zombie rows). Тому для збереження коректного UX інвалідацію кешу після мутацій свідомо пропущено — у рамках сесії застосунок покладається на оптимістично оновлений кеш.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🚀 Інструкція для запуску
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Встановіть залежності:
+   ```bash
+   npm install
