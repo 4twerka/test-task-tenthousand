@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { deleteTodo } from '@/entities/todo/api/todoApi';
 import { todoKeys } from '@/entities/todo/api/queryKeys';
 import type { ITodo } from '@/entities/todo/model/types';
-import { saveTodosToStorage } from '@/entities/todo/lib/persistence';
 import { useFeedbackStore } from '@/features/mutation-feedback/model/useFeedbackStore';
 
 export function useDeleteTodo() {
@@ -18,7 +17,6 @@ export function useDeleteTodo() {
       if (previous) {
         const updated = previous.filter((todo) => todo.id !== deletedId);
         queryClient.setQueryData<ITodo[]>(todoKeys.all, updated);
-        saveTodosToStorage(updated);
       }
 
       return { previous };
@@ -26,7 +24,6 @@ export function useDeleteTodo() {
     onError: (_err, _deletedId, context) => {
       if (context?.previous) {
         queryClient.setQueryData(todoKeys.all, context.previous);
-        saveTodosToStorage(context.previous);
       }
       setErrorMessage('Could not delete the task. It was restored.');
     },

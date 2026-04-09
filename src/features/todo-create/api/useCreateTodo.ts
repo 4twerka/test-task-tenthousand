@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createTodo } from '@/entities/todo/api/todoApi';
 import { todoKeys } from '@/entities/todo/api/queryKeys';
 import type { ITodo } from '@/entities/todo/model/types';
-import { saveTodosToStorage } from '@/entities/todo/lib/persistence';
 import { useFeedbackStore } from '@/features/mutation-feedback/model/useFeedbackStore';
 
 const DEFAULT_USER_ID = 1;
@@ -31,34 +30,25 @@ export function useCreateTodo() {
 
       const updated = [optimistic, ...(previous ?? [])];
       queryClient.setQueryData<ITodo[]>(todoKeys.all, updated);
-      saveTodosToStorage(updated);
 
       return { previous, tempId };
     },
     onError: (_err, _title, context) => {
       if (context?.previous) {
         queryClient.setQueryData(todoKeys.all, context.previous);
-        saveTodosToStorage(context.previous);
       }
       setErrorMessage('Could not create the task. Your list was restored.');
     },
     onSuccess: (data, _title, context) => {
       setErrorMessage(null);
       if (context?.tempId != null) {
-        queryClient.setQueryData<ITodo[]>(todoKeys.all, (old) => {
-          const updated =
-            old?.map((t) =>
+        queryClient.setQueryData<ITodo[]>(todoKeys.all, (old) =>
+          old?.map((t) =>
             t.id === context.tempId
-              ? {
-                  ...t,
-                  title: data.title,
-                  userId: data.userId,
-                }
+              ? { ...t, id: data.id, title: data.title, userId: data.userId }
               : t
-            ) ?? [];
-          saveTodosToStorage(updated);
-          return updated;
-        });
+          ) ?? []
+        );
       }
     },
   });
