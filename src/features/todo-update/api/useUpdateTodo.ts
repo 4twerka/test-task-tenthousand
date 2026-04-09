@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateTodo } from '@/entities/todo/api/todoApi';
 import { todoKeys } from '@/entities/todo/api/queryKeys';
 import type { ITodo } from '@/entities/todo/model/types';
+import { saveTodosToStorage } from '@/entities/todo/lib/persistence';
 import { useFeedbackStore } from '@/features/mutation-feedback/model/useFeedbackStore';
 
 export type UpdateTodoVariables = {
@@ -23,10 +24,9 @@ export function useUpdateTodo() {
       const { id, ...patch } = vars;
 
       if (previous) {
-        queryClient.setQueryData<ITodo[]>(
-          todoKeys.all,
-          previous.map((t) => (t.id === id ? { ...t, ...patch } : t))
-        );
+        const updated = previous.map((t) => (t.id === id ? { ...t, ...patch } : t));
+        queryClient.setQueryData<ITodo[]>(todoKeys.all, updated);
+        saveTodosToStorage(updated);
       }
 
       return { previous };
@@ -34,18 +34,22 @@ export function useUpdateTodo() {
     onError: (_err, _vars, context) => {
       if (context?.previous) {
         queryClient.setQueryData(todoKeys.all, context.previous);
+        saveTodosToStorage(context.previous);
       }
       setErrorMessage('Could not update the task. Changes were reverted.');
     },
     onSuccess: (data, vars) => {
       setErrorMessage(null);
-      queryClient.setQueryData<ITodo[]>(todoKeys.all, (old) =>
-        old?.map((t) =>
+      queryClient.setQueryData<ITodo[]>(todoKeys.all, (old) => {
+        const updated =
+          old?.map((t) =>
           t.id === vars.id
             ? { ...t, ...data, id: vars.id }
             : t
-        ) ?? []
-      );
+          ) ?? [];
+        saveTodosToStorage(updated);
+        return updated;
+      });
     },
   });
 }

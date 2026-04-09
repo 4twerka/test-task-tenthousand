@@ -24,6 +24,14 @@ export function TodoDashboard() {
     if (status === 'completed') {
       list = list.filter((t) => t.completed);
     }
+
+    // Keep active tasks above done tasks in "All".
+    if (status === 'all') {
+      const active = list.filter((t) => !t.completed);
+      const completed = list.filter((t) => t.completed);
+      return [...active, ...completed];
+    }
+
     return list;
   }, [todos, searchQuery, status]);
 
@@ -34,9 +42,8 @@ export function TodoDashboard() {
           Personal tasks & notes
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Initial list from JSONPlaceholder (GET /todos?_limit=10). Changes apply instantly in the
-          UI (optimistic updates); they are not persisted on the fake server. A full page reload
-          fetches the original list again.
+          Start with a clean list and add tasks you need. Changes apply instantly in the UI
+          (optimistic updates) and are saved in your browser.
         </p>
       </header>
 

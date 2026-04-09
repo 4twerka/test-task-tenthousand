@@ -16,8 +16,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html suppressHydrationWarning lang="en">
+      <body suppressHydrationWarning className={inter.className}>
         <Providers>{children}</Providers>
       </body>
     </html>
